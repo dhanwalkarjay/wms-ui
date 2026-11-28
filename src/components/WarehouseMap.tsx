@@ -22,6 +22,7 @@ export function WarehouseMap({ data }: Props) {
 
   const openLoad = (code = '') => {
     setDestination(code);
+    setForm({ pallet_number: '', barcode: '', item_name: '', quantity: '1' });
     setError('');
     setFields({});
     setLoadOpen(true);

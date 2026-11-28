@@ -9,6 +9,12 @@ test('technician loads and unloads a pallet', async ({ page, request }) => {
   const barcode = uniqueId('BC').replace('-', '').slice(0, 20);
 
   await page.getByTestId('open-load').click();
+  await page.getByLabel('Pallet number').fill('discard-this-value');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByTestId('open-load').click();
+  await expect(page.getByLabel('Pallet number')).toHaveValue('');
+  await expect(page.getByLabel('Barcode')).toHaveValue('');
+  await expect(page.getByLabel('Item/product name')).toHaveValue('');
   await page.getByLabel('Pallet number').fill(palletNumber);
   await page.getByLabel('Barcode').fill(barcode);
   await page.getByLabel('Item/product name').fill('Playwright Test Item');
