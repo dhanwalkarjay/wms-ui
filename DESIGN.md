@@ -6,7 +6,7 @@ A1 is a transient transfer point and never stores a pallet. The remaining 24 loc
 
 ## Architecture
 
-The React/Vite/MUI frontend calls Django REST Framework through a single fetch client. DRF token authentication identifies users, and role permissions use `accounts.User.role`. Load/unload business logic lives in `warehouse/services.py`. SQLite is local storage; hosted deployments use `DATABASE_URL` for Postgres.
+The React/Vite/MUI frontend calls Django REST Framework through a single fetch client. DRF token authentication identifies users, and role permissions use `accounts.User.role`. Load/unload business logic lives in `warehouse/services.py`. The layout adapts the map grid, navigation, dialogs and dashboard to narrow viewports. SQLite is local storage; hosted deployments use `DATABASE_URL` for Postgres.
 
 ## Data model
 

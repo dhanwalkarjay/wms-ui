@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Paper, TextField, Alert, CircularProgress, Typography } from '@mui/material';
+import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Paper, TextField, Alert, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiFetch, APIError } from '../api/client';
@@ -8,6 +8,8 @@ import { useAuth } from '../auth/AuthContext';
 interface Props { data: MapData }
 
 export function WarehouseMap({ data }: Props) {
+  const theme = useTheme();
+  const smallScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<LocationMap | null>(null);
@@ -69,13 +71,20 @@ export function WarehouseMap({ data }: Props) {
         {canOperate && <Button variant="contained" onClick={() => openLoad()} data-testid="open-load">Load pallet</Button>}
         <Chip label={`${data.counts.occupied} occupied`} color="error" variant="outlined" />
         <Chip label={`${data.counts.free} free`} color="success" variant="outlined" />
-        <Box sx={{ ml: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Chip label="Transfer point" sx={{ bgcolor: '#dbeafe', color: '#1d4ed8' }} />
-          <Chip label="Free" sx={{ bgcolor: '#dcfce7', color: '#166534' }} />
-          <Chip label="Occupied" sx={{ bgcolor: '#fee2e2', color: '#991b1b' }} />
+        <Box sx={{ ml: { xs: 0, sm: 'auto' }, width: { xs: '100%', sm: 'auto' }, display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+          <Chip size="small" label="Transfer point" sx={{ bgcolor: '#dbeafe', color: '#1d4ed8' }} />
+          <Chip size="small" label="Free" sx={{ bgcolor: '#dcfce7', color: '#166534' }} />
+          <Chip size="small" label="Occupied" sx={{ bgcolor: '#fee2e2', color: '#991b1b' }} />
         </Box>
       </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '34px repeat(5, minmax(54px, 1fr))', gap: { xs: 0.5, sm: 1 }, maxWidth: 780 }}>
+      <Box sx={{
+        display: 'grid',
+        width: '100%',
+        maxWidth: 780,
+        mx: 'auto',
+        gridTemplateColumns: { xs: '22px repeat(5, minmax(0, 1fr))', sm: '34px repeat(5, minmax(0, 1fr))' },
+        gap: { xs: 0.35, sm: 1 },
+      }}>
         <Box />
         {'ABCDE'.split('').map(column => <Typography align="center" key={column} fontWeight={700}>{column}</Typography>)}
         {[1,2,3,4,5].map(row => (
@@ -87,15 +96,25 @@ export function WarehouseMap({ data }: Props) {
                 data-testid={`cell-${location.code}`}
                 onClick={() => setSelected(location)}
                 sx={{
-                  minHeight: { xs: 72, sm: 92 }, height: '100%', p: 0.5, flexDirection: 'column',
+                  minWidth: 0, minHeight: { xs: 56, sm: 76 }, height: '100%', p: { xs: 0.25, sm: 0.75 }, flexDirection: 'column',
+                  justifyContent: 'center', gap: 0.25, overflow: 'hidden', textTransform: 'none',
+                  fontSize: { xs: '0.67rem', sm: '0.8rem' }, lineHeight: 1.15,
+                  borderRadius: { xs: 1, sm: 1.5 }, boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)',
                   color: location.is_transfer_point ? '#1d4ed8' : location.occupied ? '#991b1b' : '#166534',
                   bgcolor: location.is_transfer_point ? '#dbeafe' : location.occupied ? '#fee2e2' : '#dcfce7',
                   border: '1px solid', borderColor: location.is_transfer_point ? '#60a5fa' : location.occupied ? '#f87171' : '#4ade80',
                   '&:hover': { bgcolor: location.is_transfer_point ? '#bfdbfe' : location.occupied ? '#fecaca' : '#bbf7d0' },
                 }}
               >
-                <strong>{location.code}</strong>
-                <span>{location.is_transfer_point ? 'Transfer point' : location.occupied ? `Occupied · ${location.pallet?.pallet_number}` : 'Free'}</span>
+                <Box component="strong" sx={{ fontSize: { xs: '0.75rem', sm: '0.9rem' } }}>{location.code}</Box>
+                <Box component="span" sx={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {location.is_transfer_point ? 'Transfer' : location.occupied ? 'Occupied' : 'Free'}
+                </Box>
+                {location.occupied && location.pallet && (
+                  <Box component="span" sx={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: { xs: '0.58rem', sm: '0.7rem' } }}>
+                    {location.pallet.pallet_number}
+                  </Box>
+                )}
               </Button>
             ))}
           </Box>
@@ -103,7 +122,7 @@ export function WarehouseMap({ data }: Props) {
       </Box>
 
       {selected && (
-        <Paper sx={{ position: { xs: 'static', md: 'fixed' }, right: 24, top: 88, width: { xs: 'auto', md: 300 }, mt: { xs: 2, md: 0 }, p: 2 }} data-testid="pallet-details">
+        <Paper sx={{ position: 'static', width: '100%', maxWidth: 780, mx: 'auto', mt: 2, p: { xs: 1.5, sm: 2 } }} data-testid="pallet-details">
           <Typography variant="h6">{selected.code} details</Typography>
           {selected.is_transfer_point ? <Typography>Transfer point — pallets do not remain here.</Typography> :
             selected.occupied && selected.pallet ? (
@@ -117,7 +136,7 @@ export function WarehouseMap({ data }: Props) {
         </Paper>
       )}
 
-      <Dialog open={loadOpen} onClose={() => !submitting && setLoadOpen(false)} fullWidth maxWidth="sm">
+      <Dialog open={loadOpen} onClose={() => !submitting && setLoadOpen(false)} fullWidth maxWidth="sm" fullScreen={smallScreen}>
         <DialogTitle>Load pallet</DialogTitle>
         <DialogContent sx={{ pt: 2, display: 'grid', gap: 2 }}>
           {error && <Alert severity="error">{error}</Alert>}
@@ -147,7 +166,7 @@ export function WarehouseMap({ data }: Props) {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={unloadOpen} onClose={() => setUnloadOpen(false)}>
+      <Dialog open={unloadOpen} onClose={() => setUnloadOpen(false)} fullScreen={smallScreen}>
         <DialogTitle>Unload pallet?</DialogTitle>
         <DialogContent>
           <Typography>Unload pallet {selected?.pallet?.pallet_number} from {selected?.code}? It will leave warehouse stock.</Typography>

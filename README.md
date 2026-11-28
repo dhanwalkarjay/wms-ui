@@ -68,7 +68,7 @@ API_BASE_URL=http://127.0.0.1:8001 \
 PLAYWRIGHT_JSON_OUTPUT_FILE=playwright-report/results.json npm test
 ```
 
-Last local run: 3 passed, 0 failed, 0 skipped (2026-11-28). The full JSON report is written to `playwright-report/results.json`.
+Last local run: 4 passed, 0 failed, 0 skipped (2026-11-28), including phone/tablet/desktop viewport checks at 320, 360, 390, 768 and 1280 pixels. The full JSON report is written to `playwright-report/results.json`.
 
 ## Deployment limitations
 

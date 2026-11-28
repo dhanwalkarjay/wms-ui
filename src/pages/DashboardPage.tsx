@@ -30,7 +30,7 @@ export function DashboardPage() {
       <Card sx={{ mt: 2, p: 2 }}>
         <Typography variant="h6">Occupancy over 7 days</Typography>
         <Typography variant="caption">End-of-day occupied/free counts. Today is live; earlier points are synthetic sample history.</Typography>
-        <Box sx={{ height: 300, mt: 1 }} data-testid="occupancy-chart">
+        <Box sx={{ height: { xs: 240, sm: 300 }, mt: 1, minWidth: 0 }} data-testid="occupancy-chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={history.data}>
               <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" /><YAxis domain={[0,24]} />

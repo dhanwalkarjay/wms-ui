@@ -13,7 +13,7 @@ const drawerWidth = 220;
 export function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const mobile = useMediaQuery('(max-width:768px)');
+  const mobile = useMediaQuery('(max-width:900px)');
   const [open, setOpen] = useState(false);
   const nav = [
     { label: 'Warehouse map', path: '/map', icon: <MapIcon />, roles: ['admin','auditor','technician'] },
@@ -42,9 +42,9 @@ export function AppShell() {
       )}
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <AppBar position="sticky" sx={{ bgcolor: '#17324d' }}>
-          <Toolbar>
+          <Toolbar sx={{ px: { xs: 1, sm: 2 }, minHeight: { xs: 56, sm: 64 }, gap: { xs: 0.5, sm: 1 } }}>
             {mobile && <IconButton color="inherit" onClick={() => setOpen(true)} aria-label="Open navigation"><MenuIcon /></IconButton>}
-            <Typography variant="h6" sx={{ flexGrow: 1 }}>Warehouse Management</Typography>
+            <Typography variant="h6" noWrap sx={{ flexGrow: 1, minWidth: 0, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Warehouse Management</Typography>
             <Typography sx={{ mr: 2, display: { xs: 'none', sm: 'block' } }}>{user?.username} · {user?.role}</Typography>
             <Button color="inherit" onClick={() => { void logout(); navigate('/login'); }}>Logout</Button>
           </Toolbar>
